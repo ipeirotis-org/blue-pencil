@@ -42,38 +42,85 @@ Budget: about 3 hours a week.
 - The model graders are not checked against people yet. In the first pilot
   (`evals/results/pilot-001/`), Panos agreed with the quality grader on only 4
   of 12 pairs.
+- The teach-not-preach eval (`evals/teach-not-preach/`) adds a second baseline,
+  for whole-paper rewrites: three model judges and screened human judges on
+  Prolific preferred the fixed rewrites, after a three-model rigor audit and
+  two fix passes. Week 2 reuses its judge, audit, and human-study code.
+- Will's ten real passages are chosen and the pilot on them started on Dec 17.
+  The cases and results are not in the repo yet.
 
 ## Will
 
 ### Nov 30 to Dec 6: get set up
 
-- [ ] Kickoff call with Panos on Monday, Nov 30 at 12 PM.
-- [ ] Have Claude walk you through `evals/README.md`, then run one passage end
+- [x] Kickoff call with Panos on Monday, Nov 30 at 12 PM.
+- [x] Have Claude walk you through `evals/README.md`, then run one passage end
   to end (run, grade, report). Done when you can read its `report.md` and
   explain each column.
-- [ ] Yourself: read `evals/results/pilot-001/review.md`, then pick 10
+- [x] Yourself: read `evals/results/pilot-001/review.md`, then pick 10
   passages from arXiv papers under CC BY or CC0, from different fields and
   section types. Send Panos the list (paper, section, license) before adding
   them.
 
-### Dec 7 to 13: ten real passages
+Notes (Dec 17, from Will's updates of Dec 11 and Dec 17): the example passage
+ran with and without Blue Pencil, and both edits shifted the meaning slightly.
+It cost about $1 per Blue Pencil edit and $0.04 for plain Claude. The ten
+passages cover 10 fields and 7 section types, all CC BY 4.0; Panos approved
+them, and 3 runs each, on Dec 11. The three-model judging that Panos added by
+email has not started and moves to Week 2.
 
-- [ ] Have Claude add the 10 passages as cases, each with its paper context,
-  an editing request, and its source and license. Done when
-  `run_pilot.py --dry-run` lists all 10.
-- [ ] Check it yourself: read every case and confirm the passage and context
-  match the paper.
-- [ ] Once Panos says go, run the pilot on the 10 new cases (3 runs each, with
-  `--cases`) and grade it.
+### Week 2 (assigned Dec 17): judge and audit the ten passages
 
-### Dec 14 to 18: finals, lighter
+This block replaces the Dec 7 to 13 and Dec 14 to 18 blocks, which slipped.
 
-- [ ] Yourself: fill in the blinded review sheet for at least 15 of the new
-  pairs, before reading the graders' verdicts.
-- [ ] Have Claude compare your verdicts with the graders' and write a one-page
-  summary in `docs/`: does Blue Pencil still win on real papers, and where do
-  you and the graders disagree.
-- [ ] Draft the January plan with Panos.
+Read first: the teach-not-preach write-up
+([blog post](https://www.behind-the-enemy-lines.com/2026/12/teach-not-preach-how-ai-improves-human.html))
+and its data and code ([Zenodo](https://zenodo.org/records/25025624), the same
+code as `evals/teach-not-preach/`). Then read
+`evals/teach-not-preach/README.md`, including "Known limits". In that study the
+rewrites won 60 to 0 on ease of reading while the first drafts had 3 critical
+and 132 major rigor issues, so every readability number needs a rigor count
+next to it.
+
+- [ ] Have Claude open a pull request with the 10 passages as cases, each with
+  its paper context, an editing request, its source and license, and a target
+  venue, plus the finished and graded pilot run (3 runs each). Check it
+  yourself: read every case and confirm the passage and context match the
+  paper. Done when `run_pilot.py --dry-run` lists all 10 and `report.md` is in
+  the pull request.
+- [ ] Yourself, before you read any grader output: fill in the blinded review
+  sheet for at least 15 of the new pairs. For each pair, also note whether
+  either version improved on the original.
+- [ ] Three-model judging, carried over from Week 1: have Claude adapt
+  `evals/teach-not-preach/pipeline/judge.py` to passages instead of writing a
+  new judge. It already runs GPT, Gemini, and Claude on unlabeled pairs in both
+  orders. Judge the original against each edit, keep its questions, and add
+  one: which version is more likely to be accepted at the target venue. Report
+  the results per judge, because Claude judges favored Claude-written text in
+  an earlier pilot and both conditions here are Claude output.
+- [ ] Rigor audit: run the council prompt from
+  `evals/teach-not-preach/pipeline/council.py` on the same edits and count the
+  issues per edit by severity, Blue Pencil vs plain Claude. Compare with the
+  pilot's meaning grader.
+- [ ] Have Claude write a one-page summary in `docs/`: does Blue Pencil still
+  win on real papers; rigor and readability side by side; where you and the
+  model judges disagree; and cost per edit. You measured about $1 per Blue
+  Pencil edit and this file says $0.43, so find out why.
+- [ ] If time allows: draft the January plan with Panos, including a Prolific
+  study on your 10 passages that reuses `evals/teach-not-preach/human_study/`
+  (pairs file, rater screening, cost). Do not launch anything before Panos
+  approves it.
+
+For this block:
+
+- Skip comprehension questions. They did not work in the teach-not-preach
+  study.
+- The pipeline reads the keys as `OPENAI_API_KEY`, `GEMINI_API_KEY`, and
+  `ANTHROPIC_CLAUDE_KEY`. How to get them is in Panos's Week 2 email.
+- Set `BUDGET=15` before the judging and audit runs; `llm.py` stops at 90% of
+  it. Ask Panos before spending more.
+- If finals leave you short on time, do the first three tasks and the summary,
+  and say what slipped.
 
 ## January
 
